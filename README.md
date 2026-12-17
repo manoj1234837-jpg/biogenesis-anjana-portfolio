@@ -39,7 +39,7 @@ Use a dedicated least-privilege database user. `npm run db:deploy` applies commi
 
 ## Database and seed data
 
-The schema is in `prisma/schema.prisma`. It includes users, profile, education, skills, interests, projects/media, achievements, certificates with soft-delete timestamp, research journey, gallery, resumes, contact messages, website settings, audit logs, and rate-limit attempts. Run `npm run db:seed` to add supplied factual content; the script is safe to rerun and does not invent certificate records, photos, resume, or internship experiences.
+The schema is in `prisma/schema.prisma`, with its initial PostgreSQL migration committed under `prisma/migrations/`. It includes users, profile, education, skills, interests, projects/media, achievements, certificates with soft-delete timestamp, research journey, gallery, resumes, contact messages, website settings, audit logs, and rate-limit attempts. Run `npm run db:seed` to add supplied factual content; the script is safe to rerun and does not invent additional certificate records, photos, resume, or internship experiences.
 
 ## Owner access and security notes
 
@@ -62,6 +62,16 @@ The supplied portrait is installed at `public/images/anjana-profile.jpg` and dis
 - [ ] Implement owner-console resume replacement and certificate uploads using secure storage.
 - [ ] Run authorization, session expiry/logout, upload abuse, contact privacy, and mobile/a11y testing.
 - [ ] Deploy with `npm run build` then `npm run start`; keep initialization credentials out of production runtime.
+
+## Deploying on Vercel (recommended for this Next.js app)
+
+1. Push the latest project commit, including `prisma/migrations/`, to the connected GitHub repository. In Vercel choose **Add New → Project**, import that repository, and keep the detected Next.js build settings.
+2. Create a hosted PostgreSQL database (for example Neon or Supabase). Keep its credentials private. Set `DATABASE_URL` to the production connection string in Vercel Project → Settings → Environment Variables, for Production and Preview only where appropriate.
+3. Add `SESSION_SECRET` (unique random value of at least 32 bytes) and `NEXT_PUBLIC_SITE_URL` (the final HTTPS domain). Add `RESEND_API_KEY` and a Resend-verified `CONTACT_FROM_EMAIL` if contact email delivery should be enabled.
+4. Before relying on the admin, apply migrations to the production database from a trusted local machine with its production `DATABASE_URL` set in a private `.env`: run `npm run db:deploy`, then `npm run db:seed`. Create the first owner with `INITIAL_ADMIN_EMAIL` and a unique password in the private environment and run `npm run admin:create`; remove those initialization variables afterwards. Never put secrets in Git or a `NEXT_PUBLIC_` variable.
+5. Deploy from Vercel. Verify the public domain, PDF/photo assets, and contact form. Admin login requires the production database and owner account. The current public homepage still uses the supplied presentation content; content-management areas are not a complete CMS yet.
+
+Do not run `npm run db:migrate` against production; it is for development migrations. The Vercel deployment does not automatically seed content or create an admin. Review Vercel logs and database connectivity after the first deploy. Use a shared rate limiter before scaling contact traffic across multiple serverless instances.
 
 ## Routes
 
