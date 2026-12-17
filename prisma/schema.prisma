@@ -1,0 +1,222 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         String   @default("OWNER")
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  auditLogs    AuditLog[]
+}
+
+model Profile {
+  id          String   @id @default(cuid())
+  fullName    String   @default("Anjana T.H.")
+  designation String   @default("B.Tech Biotechnology Student")
+  institution String   @default("Erode Sengunthar Engineering College")
+  location    String   @default("Thrissur, Kerala, India")
+  email       String   @default("anjanaharshan8@gmail.com")
+  phone       String   @default("+91 9605791757")
+  headline    String   @default("Exploring Life at the Molecular Level. Creating Possibilities Through Science.")
+  summary     String   @db.Text
+  photoKey    String?
+  linkedin    String?
+  github      String?
+  scholar     String?
+  orcid       String?
+  updatedAt   DateTime @updatedAt
+}
+
+model Education {
+  id          String   @id @default(cuid())
+  title       String
+  institution String
+  location    String?
+  period      String
+  result      String?
+  description String?  @db.Text
+  order       Int      @default(0)
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Skill {
+  id          String   @id @default(cuid())
+  name        String
+  category    String
+  description String?
+  level       String?
+  order       Int      @default(0)
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ResearchInterest {
+  id          String   @id @default(cuid())
+  title       String
+  description String   @db.Text
+  icon        String?
+  order       Int      @default(0)
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Project {
+  id           String        @id @default(cuid())
+  slug         String        @unique
+  title        String
+  category     String
+  subtitle     String?
+  description  String        @db.Text
+  objective    String?       @db.Text
+  background   String?       @db.Text
+  methodology  String?       @db.Text
+  observations String?       @db.Text
+  findings     String?       @db.Text
+  duration     String?
+  patentNote   String?
+  published    Boolean       @default(false)
+  order        Int           @default(0)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  media        ProjectMedia[]
+  @@index([published, category, order])
+}
+
+model ProjectMedia {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  storageKey  String
+  originalName String
+  mimeType    String
+  size        Int
+  altText     String?
+  public      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model Achievement {
+  id           String   @id @default(cuid())
+  title        String
+  eventName    String
+  institution  String
+  date         DateTime?
+  category     String
+  description  String?  @db.Text
+  fileKey      String?
+  published    Boolean  @default(false)
+  order        Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  @@index([published, category, date])
+}
+
+model Certificate {
+  id           String   @id @default(cuid())
+  title        String
+  issuer       String
+  issueDate    DateTime?
+  category     String
+  description  String?  @db.Text
+  storageKey   String
+  originalName String
+  mimeType     String
+  size         Int
+  published    Boolean  @default(false)
+  order        Int      @default(0)
+  deletedAt    DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  @@index([published, deletedAt, category, issueDate])
+}
+
+model ResearchJourney {
+  id          String   @id @default(cuid())
+  title       String
+  category    String
+  description String   @db.Text
+  date        DateTime?
+  fileKey     String?
+  published   Boolean  @default(false)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model GalleryImage {
+  id          String   @id @default(cuid())
+  storageKey  String
+  caption     String
+  category    String
+  description String?
+  altText     String
+  date        DateTime?
+  published   Boolean  @default(false)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Resume {
+  id           String   @id @default(cuid())
+  title        String
+  storageKey   String
+  originalName String
+  mimeType     String   @default("application/pdf")
+  size         Int
+  published    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String   @db.Text
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+  @@index([createdAt])
+}
+
+model WebsiteSettings {
+  id             String   @id @default(cuid())
+  key            String   @unique
+  value          String   @db.Text
+  updatedAt      DateTime @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  adminId    String?
+  admin      AdminUser? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String?
+  entityId   String?
+  detail     String?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+  @@index([createdAt, action])
+}
+
+model AbuseAttempt {
+  id        String   @id @default(cuid())
+  keyHash   String
+  endpoint  String
+  createdAt DateTime @default(now())
+  @@index([keyHash, endpoint, createdAt])
+}
